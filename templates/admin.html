@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Feedback System</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="navbar">
+        <div class="nav-container">
+            <div class="logo">📝 Feedback System</div>
+            <div class="nav-buttons">
+                <a href="/" class="nav-btn">Home</a>
+                <a href="/student" class="nav-btn">📝 Student Portal</a>
+                <a href="/admin" class="nav-btn active">👨‍💼 Admin Portal</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Role Badge for Admin -->
+    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1rem 2rem; text-align: center; font-weight: 600;">
+        🔐 Admin Panel - Restricted Access | Analytics & Management Dashboard
+    </div>
+
+    <div class="admin-container">
+        <div class="sidebar">
+            <div class="admin-header">
+                <h2>👨‍💼 Admin Control Panel</h2>
+                <p style="font-size: 0.85rem; color: #6b7280; margin-top: 0.5rem;">
+                    ✓ Full Access - All Feedbacks & Analytics
+                </p>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="sidebar-btn active" data-section="dashboard">📊 Dashboard</button>
+                <button class="sidebar-btn" data-section="feedbacks">📋 All Feedbacks</button>
+                <button class="sidebar-btn" data-section="analytics">📈 Analytics</button>
+                <button class="sidebar-btn" data-section="filter">🔍 Filter</button>
+            </nav>
+        </div>
+
+        <div class="admin-content">
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="section active">
+                <h2>📊 Dashboard Overview</h2>
+                <div class="role-info">
+                    <strong>Admin Access:</strong> You have full access to all student feedback, analytics, and management tools.
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalFeedbacks">0</div>
+                        <div class="stat-label">Total Feedbacks</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="avgRating">0.0</div>
+                        <div class="stat-label">Average Rating</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="highestFaculty">-</div>
+                        <div class="stat-label">Highest Rated Faculty</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="lowestFaculty">-</div>
+                        <div class="stat-label">Lowest Rated Faculty</div>
+                    </div>
+                </div>
+
+                <div class="metrics-section">
+                    <div class="metric-box">
+                        <h3>Subject Performance</h3>
+                        <div id="subjectMetrics" class="metrics-list"></div>
+                    </div>
+                    <div class="metric-box">
+                        <h3>Faculty Performance</h3>
+                        <div id="facultyMetrics" class="metrics-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feedbacks Section -->
+            <div id="feedbacks" class="section">
+                <h2>All Feedbacks</h2>
+                <div class="feedbacks-controls">
+                    <input type="text" id="searchBox" placeholder="Search feedbacks..." class="search-input">
+                    <button onclick="location.reload()" class="btn btn-secondary">Refresh</button>
+                </div>
+                <div id="feedbacksList" class="feedbacks-list"></div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div id="analytics" class="section">
+                <h2>Detailed Analytics</h2>
+                
+                <div class="analytics-grid">
+                    <div class="analytics-box">
+                        <h3>Subject Analysis</h3>
+                        <div id="subjectAnalysis" class="analysis-list"></div>
+                    </div>
+                    <div class="analytics-box">
+                        <h3>Faculty Analysis</h3>
+                        <div id="facultyAnalysis" class="analysis-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div id="filter" class="section">
+                <h2>Filter Feedbacks</h2>
+                <div class="filter-form">
+                    <div class="form-group">
+                        <label for="filterSubject">Subject</label>
+                        <select id="filterSubject">
+                            <option value="">All Subjects</option>
+                            {{ subject_options }}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filterFaculty">Faculty</label>
+                        <select id="filterFaculty">
+                            <option value="">All Faculty</option>
+                            {{ faculty_options }}
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="applyFilter()">Apply Filter</button>
+                </div>
+                <div id="filteredResults" class="feedbacks-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 Student Feedback System. Built with Python.</p>
+    </footer>
+
+    <script>
+        // Tab switching
+        document.querySelectorAll('.sidebar-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                
+                btn.classList.add('active');
+                const section = btn.getAttribute('data-section');
+                document.getElementById(section).classList.add('active');
+
+                if (section === 'dashboard') {
+                    loadDashboard();
+                } else if (section === 'feedbacks') {
+                    loadAllFeedbacks();
+                } else if (section === 'analytics') {
+                    loadAnalytics();
+                }
+            });
+        });
+
+        // Load dashboard data
+        async function loadDashboard() {
+            try {
+                const response = await fetch('/api/dashboard-stats');
+                const data = await response.json();
+
+                document.getElementById('totalFeedbacks').textContent = data.total_feedbacks;
+                document.getElementById('avgRating').textContent = data.average_rating + ' ⭐';
+                document.getElementById('highestFaculty').textContent = data.highest_rated_faculty;
+                document.getElementById('lowestFaculty').textContent = data.lowest_rated_faculty;
+
+                // Subject metrics
+                let subjectHTML = '';
+                for (const [subject, stats] of Object.entries(data.subjects)) {
+                    const avg = stats.total_rating / stats.count;
+                    subjectHTML += `
+                        <div class="metric-item">
+                            <span>${subject}</span>
+                            <span class="metric-value">${stats.count} reviews • ${avg.toFixed(2)}/5</span>
+                        </div>
+                    `;
+                }
+                document.getElementById('subjectMetrics').innerHTML = subjectHTML || '<p>No data</p>';
+
+                // Faculty metrics
+                let facultyHTML = '';
+                for (const [faculty, stats] of Object.entries(data.faculties)) {
+                    const avg = stats.total_rating / stats.count;
+                    facultyHTML += `
+                        <div class="metric-item">
+                            <span>${faculty}</span>
+                            <span class="metric-value">${stats.count} reviews • ${avg.toFixed(2)}/5</span>
+                        </div>
+                    `;
+                }
+                document.getElementById('facultyMetrics').innerHTML = facultyHTML || '<p>No data</p>';
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+
+        // Load all feedbacks
+        async function loadAllFeedbacks() {
+            try {
+                const response = await fetch('/api/all-feedbacks');
+                const feedbacks = await response.json();
+
+                let html = '';
+                if (feedbacks.length === 0) {
+                    html = '<p class="no-data">No feedbacks yet</p>';
+                } else {
+                    feedbacks.forEach(feedback => {
+                        html += generateFeedbackCard(feedback);
+                    });
+                }
+                document.getElementById('feedbacksList').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading feedbacks:', error);
+            }
+        }
+
+        // Load analytics
+        async function loadAnalytics() {
+            try {
+                const subjectResponse = await fetch('/api/subject-analysis');
+                const facultyResponse = await fetch('/api/faculty-analysis');
+                
+                const subjects = await subjectResponse.json();
+                const faculties = await facultyResponse.json();
+
+                // Subject analysis
+                let subjectHTML = '';
+                for (const [subject, data] of Object.entries(subjects)) {
+                    subjectHTML += `
+                        <div class="analysis-item">
+                            <h4>${subject}</h4>
+                            <p>Total Reviews: ${data.count}</p>
+                            <p>Average Rating: ${data.average_rating}/5 ⭐</p>
+                            <p>Comments: ${data.comments.length}</p>
+                        </div>
+                    `;
+                }
+                document.getElementById('subjectAnalysis').innerHTML = subjectHTML || '<p>No data</p>';
+
+                // Faculty analysis
+                let facultyHTML = '';
+                for (const [faculty, data] of Object.entries(faculties)) {
+                    facultyHTML += `
+                        <div class="analysis-item">
+                            <h4>${faculty}</h4>
+                            <p>Total Reviews: ${data.count}</p>
+                            <p>Average Rating: ${data.average_rating}/5 ⭐</p>
+                            <p>Comments: ${data.comments.length}</p>
+                        </div>
+                    `;
+                }
+                document.getElementById('facultyAnalysis').innerHTML = facultyHTML || '<p>No data</p>';
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+            }
+        }
+
+        // Apply filter
+        async function applyFilter() {
+            const subject = document.getElementById('filterSubject').value;
+            const faculty = document.getElementById('filterFaculty').value;
+
+            try {
+                const response = await fetch(`/api/filter-feedbacks?subject=${subject}&faculty=${faculty}`);
+                const feedbacks = await response.json();
+
+                let html = '';
+                if (feedbacks.length === 0) {
+                    html = '<p class="no-data">No feedbacks matching criteria</p>';
+                } else {
+                    feedbacks.forEach(feedback => {
+                        html += generateFeedbackCard(feedback);
+                    });
+                }
+                document.getElementById('filteredResults').innerHTML = html;
+            } catch (error) {
+                console.error('Error filtering feedbacks:', error);
+            }
+        }
+
+        // Generate feedback card
+        function generateFeedbackCard(feedback) {
+            const stars = '⭐'.repeat(feedback.rating) + '☆'.repeat(5 - feedback.rating);
+            return `
+                <div class="feedback-card">
+                    <div class="feedback-header">
+                        <span class="feedback-subject">${feedback.subject}</span>
+                        <span class="feedback-faculty">${feedback.faculty}</span>
+                        <span class="feedback-rating">${stars}</span>
+                    </div>
+                    <div class="feedback-body">
+                        <p><strong>By:</strong> ${feedback.name}</p>
+                        <p><strong>Date:</strong> ${feedback.timestamp}</p>
+                        ${feedback.comment ? `<p><strong>Comment:</strong> ${feedback.comment}</p>` : ''}
+                    </div>
+                    <button class="btn btn-danger btn-delete" onclick="deleteFeedback(${feedback.id})">Delete</button>
+                </div>
+            `;
+        }
+
+        // Delete feedback
+        async function deleteFeedback(id) {
+            if (confirm('Are you sure you want to delete this feedback?')) {
+                try {
+                    const response = await fetch(`/api/delete-feedback/${id}`, {
+                        method: 'DELETE'
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        loadAllFeedbacks();
+                    }
+                } catch (error) {
+                    console.error('Error deleting feedback:', error);
+                }
+            }
+        }
+
+        // Search functionality
+        document.getElementById('searchBox')?.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.feedback-card');
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(searchTerm) ? 'block' : 'none';
+            });
+        });
+
+        // Initial load
+        loadDashboard();
+    </script>
+</body>
+</html>

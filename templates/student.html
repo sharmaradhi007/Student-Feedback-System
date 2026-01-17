@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Feedback Portal</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="navbar">
+        <div class="nav-container">
+            <div class="logo">📝 Feedback System</div>
+            <div class="nav-buttons">
+                <a href="/" class="nav-btn">Home</a>
+                <a href="/student" class="nav-btn active">📝 Student Portal</a>
+                <a href="/admin" class="nav-btn">👨‍💼 Admin Portal</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Role Badge for Students -->
+    <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 1rem 2rem; text-align: center; font-weight: 600;">
+        🎓 Student Feedback Portal - Submit Your Feedback Securely
+    </div>
+
+    <div class="container">
+        <div class="form-wrapper">
+            <div class="form-header">
+                <h2>📝 Submit Your Feedback</h2>
+                <p>Help us improve by sharing your valuable feedback</p>
+                <p style="font-size: 0.9rem; color: #6b7280; margin-top: 0.5rem;">
+                    ✓ Your feedback is important | ✓ Anonymous option available | ✓ Secure submission
+                </p>
+            </div>
+
+            <div id="message" class="message"></div>
+
+            <form id="feedbackForm" class="feedback-form">
+                <div class="form-group">
+                    <label for="subject">Subject *</label>
+                    <select id="subject" name="subject" required>
+                        <option value="">Select a subject...</option>
+                        {{ subject_options }}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="faculty">Faculty/Instructor *</label>
+                    <select id="faculty" name="faculty" required>
+                        <option value="">Select faculty...</option>
+                        {{ faculty_options }}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="rating">Rating *</label>
+                    <div class="rating-input">
+                        <div class="star-rating" id="starRating">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>
+                        <input type="hidden" id="rating" name="rating" required>
+                        <span id="ratingText" class="rating-text">Select rating</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="comment">Comments (Optional)</label>
+                    <textarea id="comment" name="comment" placeholder="Share your detailed feedback..." rows="5" maxlength="500"></textarea>
+                    <small id="charCount" class="char-count">0/500</small>
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <label>
+                        <input type="checkbox" id="isAnonymous" name="is_anonymous">
+                        Submit as Anonymous
+                    </label>
+                </div>
+
+                <div id="nameGroup" class="form-group">
+                    <label for="name">Your Name *</label>
+                    <input type="text" id="name" name="name" placeholder="Enter your name">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-submit">Submit Feedback</button>
+            </form>
+
+            <div class="info-box">
+                <h3>📌 Guidelines</h3>
+                <ul>
+                    <li>Be honest and constructive in your feedback</li>
+                    <li>Select appropriate subject and faculty</li>
+                    <li>Provide specific comments for better improvement</li>
+                    <li>You can choose to remain anonymous</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 Student Feedback System. Built with Python.</p>
+    </footer>
+
+    <script>
+        // Star rating system
+        const stars = document.querySelectorAll('.star');
+        const ratingInput = document.getElementById('rating');
+        const ratingText = document.getElementById('ratingText');
+
+        stars.forEach(star => {
+            star.addEventListener('click', () => {
+                const value = star.getAttribute('data-value');
+                ratingInput.value = value;
+                ratingText.textContent = value + '/5 ⭐';
+                updateStarDisplay(value);
+            });
+
+            star.addEventListener('mouseover', () => {
+                const value = star.getAttribute('data-value');
+                updateStarDisplay(value);
+            });
+        });
+
+        document.getElementById('starRating').addEventListener('mouseleave', () => {
+            updateStarDisplay(ratingInput.value || 0);
+        });
+
+        function updateStarDisplay(value) {
+            stars.forEach(s => {
+                if (s.getAttribute('data-value') <= value) {
+                    s.classList.add('active');
+                } else {
+                    s.classList.remove('active');
+                }
+            });
+        }
+
+        // Anonymous checkbox
+        document.getElementById('isAnonymous').addEventListener('change', (e) => {
+            document.getElementById('nameGroup').style.display = e.target.checked ? 'none' : 'block';
+            if (e.target.checked) {
+                document.getElementById('name').removeAttribute('required');
+            } else {
+                document.getElementById('name').setAttribute('required', 'required');
+            }
+        });
+
+        // Character counter
+        document.getElementById('comment').addEventListener('input', (e) => {
+            document.getElementById('charCount').textContent = e.target.value.length + '/500';
+        });
+
+        // Form submission
+        document.getElementById('feedbackForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = {
+                subject: document.getElementById('subject').value,
+                faculty: document.getElementById('faculty').value,
+                rating: document.getElementById('rating').value,
+                comment: document.getElementById('comment').value,
+                name: document.getElementById('name').value || 'Anonymous',
+                is_anonymous: document.getElementById('isAnonymous').checked
+            };
+
+            try {
+                const response = await fetch('/api/submit-feedback', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+                const messageDiv = document.getElementById('message');
+
+                if (data.success) {
+                    messageDiv.className = 'message success';
+                    messageDiv.textContent = data.message;
+                    document.getElementById('feedbackForm').reset();
+                    ratingText.textContent = 'Select rating';
+                    updateStarDisplay(0);
+                } else {
+                    messageDiv.className = 'message error';
+                    messageDiv.textContent = data.message;
+                }
+
+                messageDiv.style.display = 'block';
+                setTimeout(() => {
+                    messageDiv.style.display = 'none';
+                }, 5000);
+            } catch (error) {
+                document.getElementById('message').className = 'message error';
+                document.getElementById('message').textContent = 'Error submitting feedback!';
+                document.getElementById('message').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

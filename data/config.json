@@ -1,0 +1,17 @@
+{
+  "subjects": [
+    "Mathematics",
+    "Science",
+    "English",
+    "History",
+    "Computer Science"
+  ],
+  "faculties": [
+    "Dr. Smith",
+    "Prof. Johnson",
+    "Dr. Williams",
+    "Ms. Brown",
+    "Mr. Davis"
+  ],
+  "rating_scale": 5
+}

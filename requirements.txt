@@ -1,0 +1,19 @@
+# Student Feedback System - Requirements
+# This is a pure Python project with no external dependencies required
+# Only uses Python standard library modules
+
+# Standard Library Only:
+# - http.server (for web server)
+# - json (for data handling)
+# - os (for file operations)
+# - urllib (for URL parsing)
+# - socketserver (for server socket management)
+# - datetime (for timestamps)
+
+# To run this project:
+# 1. Make sure Python 3.6+ is installed
+# 2. Navigate to the project directory
+# 3. Run: python app.py
+# 4. Open browser to http://localhost:8000
+
+# No additional packages need to be installed!
