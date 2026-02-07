@@ -8,6 +8,9 @@ ROLE-BASED SEPARATION:
 - /         -> Home Page (Navigation)
 """
 
+import warnings
+warnings.filterwarnings('ignore')
+
 import http.server
 import socketserver
 import json

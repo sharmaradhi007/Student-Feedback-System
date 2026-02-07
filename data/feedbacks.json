@@ -1,1 +1,62 @@
-[]
+[
+  {
+    "subject": "Science",
+    "faculty": "Ms. Brown",
+    "rating": 4,
+    "comment": "good teacher",
+    "name": "Sujal",
+    "is_anonymous": false,
+    "id": 2,
+    "timestamp": "2026-01-17 17:20:56"
+  },
+  {
+    "subject": "English",
+    "faculty": "Mr. Davis",
+    "rating": 2,
+    "comment": "average",
+    "name": "sourav",
+    "is_anonymous": false,
+    "id": 3,
+    "timestamp": "2026-01-17 17:21:35"
+  },
+  {
+    "subject": "Computer Science",
+    "faculty": "Prof. Johnson",
+    "rating": 5,
+    "comment": "excellent teacher",
+    "name": "Harsh",
+    "is_anonymous": false,
+    "id": 4,
+    "timestamp": "2026-01-17 17:23:31"
+  },
+  {
+    "subject": "Mathematics",
+    "faculty": "Dr. Smith",
+    "rating": 4,
+    "comment": "nice teaching",
+    "name": "vishal",
+    "is_anonymous": false,
+    "id": 5,
+    "timestamp": "2026-01-17 17:24:03"
+  },
+  {
+    "subject": "Mathematics",
+    "faculty": "Dr. Smith",
+    "rating": 5,
+    "comment": "good teaching skills",
+    "name": "Abhi",
+    "is_anonymous": false,
+    "id": 5,
+    "timestamp": "2026-01-17 17:25:23"
+  },
+  {
+    "subject": "English",
+    "faculty": "Mr. Davis",
+    "rating": 5,
+    "comment": "",
+    "name": "ASHU",
+    "is_anonymous": false,
+    "id": 6,
+    "timestamp": "2026-01-24 14:51:36"
+  }
+]
