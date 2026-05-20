@@ -161,4 +161,5 @@ class AdminDashboard:
 
 
 # Instantiate admin dashboard for easy access
+
 admin = AdminDashboard()
